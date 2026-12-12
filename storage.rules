@@ -1,0 +1,37 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isVerifiedAdmin() {
+      return request.auth != null &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email == 'mallukoti5@gmail.com';
+    }
+
+    // Published video streams are publicly readable via unguessable object URLs.
+    // Uploads and deletes are strictly restricted to verified admins with MIME and size validation.
+    match /videos/{videoId}/{fileName} {
+      allow read: if true;
+      allow write: if isVerifiedAdmin() &&
+        request.resource != null &&
+        request.resource.size > 0 &&
+        request.resource.size <= 250 * 1024 * 1024 &&
+        request.resource.contentType.matches('video/(mp4|webm|quicktime)');
+      allow delete: if isVerifiedAdmin();
+    }
+
+    match /thumbnails/{videoId}/{fileName} {
+      allow read: if true;
+      allow write: if isVerifiedAdmin() &&
+        request.resource != null &&
+        request.resource.size > 0 &&
+        request.resource.size <= 10 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/(jpeg|png|webp)');
+      allow delete: if isVerifiedAdmin();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

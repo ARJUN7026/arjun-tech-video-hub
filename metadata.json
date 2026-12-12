@@ -1,0 +1,6 @@
+{
+  "name": "ARJUN",
+  "description": "ARJUN — VideoLink Hub: I publish videos about technology on this platform. Explore my technology tutorials, explainers, reviews, and updates here.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

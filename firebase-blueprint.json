@@ -1,0 +1,167 @@
+{
+  "entities": {
+    "Video": {
+      "title": "Video",
+      "description": "Metadata for an uploaded video in VideoLink Hub. Video binary streams live in Cloud Storage, never in Firestore.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Display title of the video",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "description": {
+          "type": "string",
+          "description": "Short summary or notes shown below the video player",
+          "maxLength": 2000
+        },
+        "category": {
+          "type": "string",
+          "description": "Simple category label for visitor filtering",
+          "enum": [
+            "Tutorials",
+            "Behind the Scenes",
+            "Product Reviews",
+            "Vlogs",
+            "Shorts & Clips",
+            "Announcements"
+          ]
+        },
+        "videoUrl": {
+          "type": "string",
+          "description": "HTTPS streaming URL for the video stored in object storage",
+          "maxLength": 1500
+        },
+        "storagePath": {
+          "type": "string",
+          "description": "Object storage key path for cleanup on deletion",
+          "maxLength": 500
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "description": "HTTPS URL or local asset path for the video thumbnail",
+          "maxLength": 1500
+        },
+        "thumbnailStoragePath": {
+          "type": "string",
+          "description": "Object storage key path for custom uploaded thumbnail",
+          "maxLength": 500
+        },
+        "mimeType": {
+          "type": "string",
+          "description": "Validated MIME type of the uploaded video",
+          "enum": ["video/mp4", "video/webm", "video/quicktime"]
+        },
+        "fileSizeBytes": {
+          "type": "number",
+          "description": "File size in bytes (max 250 MB)"
+        },
+        "durationSeconds": {
+          "type": "number",
+          "description": "Video duration in seconds when detected"
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether the video is visible to public visitors"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the creator/admin who uploaded the video",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the video record was created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the video record was last modified"
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "category",
+        "videoUrl",
+        "storagePath",
+        "thumbnailUrl",
+        "mimeType",
+        "fileSizeBytes",
+        "durationSeconds",
+        "published",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChannelProfile": {
+      "title": "ChannelProfile",
+      "description": "Public creator bio settings displayed on the VideoLink Hub home landing page.",
+      "type": "object",
+      "properties": {
+        "channelName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "bioIntro": {
+          "type": "string",
+          "maxLength": 360
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "updatedBy": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["channelName", "handle", "bioIntro", "avatarUrl", "updatedBy", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin UID entry for multi-admin management.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/videos/{videoId}": {
+      "schema": { "$ref": "#/entities/Video" },
+      "description": "Video metadata documents. Published videos are publicly readable; drafts and writes are restricted to authenticated admins."
+    },
+    "/channel/{docId}": {
+      "schema": { "$ref": "#/entities/ChannelProfile" },
+      "description": "Public channel profile document at /channel/profile."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role directory."
+    }
+  }
+}
